@@ -17,6 +17,18 @@ import subprocess
 import ctypes
 from ctypes import wintypes
 from pathlib import Path
+
+def _get_resource_dir() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", os.path.dirname(sys.executable)))
+    return Path(__file__).parent
+
+def _get_user_data_dir() -> Path:
+    if getattr(sys, "frozen", False):
+        d = Path(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")) / "KSeeStudio"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+    return Path(__file__).parent
 from typing import List, Dict, Optional, Tuple
 from datetime import datetime
 
@@ -76,7 +88,7 @@ class _Win32DevModeHeader(ctypes.Structure):
 # ----------------------------------------------------------------------
 class KSeeSettings:
     """사용자 설정 영구 저장 및 로드 (포터블 지원)"""
-    CONFIG_PATH = Path(__file__).parent / "ksee_settings.json"
+    CONFIG_PATH = _get_user_data_dir() / "ksee_settings.json"
 
     @classmethod
     def load(cls) -> dict:
@@ -3808,7 +3820,7 @@ class KSeeMainWindow(QMainWindow):
         self.resize(1180, 780)
 
         # 윈도우 및 앱 아이콘 설정
-        icon_path = Path(__file__).parent / "app_icon.ico"
+        icon_path = _get_resource_dir() / "app_icon.ico"
         if icon_path.exists():
             self.setWindowIcon(QIcon(str(icon_path)))
 
